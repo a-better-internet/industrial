@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Industrial 2</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LE BINOME MKIII - Sovage Simulation</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --panel-color: #0f0f0f;
+            --text-color: #d0d0d0;
+            --accent-color: #e0e0e0;
+            --knob-base: #333;
+            --knob-indicator: #fff;
+            --silver: linear-gradient(135deg, #e0e0e0 0%, #999 50%, #fff 100%);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-shadow: 0 0 5px rgba(255,255,255,0.5);
+            margin-bottom: 10px;
+        }
+
+        .controls-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .power-btn {
+            background: #800;
+            color: white;
+            border: 2px solid #fff;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            text-transform: uppercase;
+        }
+        .power-btn.active {
+            background: #0f0;
+            color: black;
+            box-shadow: 0 0 15px #0f0;
+        }
+
+        /* --- Main Module Interface --- */
+        .module {
+            display: grid;
+            grid-template-columns: 1fr 0.8fr 1fr;
+            gap: 10px;
+            background-color: var(--panel-color);
+            border: 4px solid #444;
+            border-radius: 4px;
+            padding: 20px;
+            max-width: 1000px;
+            box-shadow: inset 0 0 50px #000;
+            position: relative;
+        }
+
+        .channel-col {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 10px;
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        .center-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 1px dashed #444;
+            border-right: 1px dashed #444;
+            padding: 0 10px;
+        }
+
+        h2, h3 {
+            margin: 0;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 2px;
+            color: #888;
+        }
+
+        .section-label {
+            font-size: 0.7em;
+            color: #666;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        /* --- Controls --- */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .knob-container {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+        }
+
+        /* Styling range inputs to look like minimal sliders/knobs */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: var(--silver);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 5px #000;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #555;
+            border-radius: 2px;
+        }
+
+        label {
+            font-size: 0.7em;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        select {
+            background: #222;
+            color: #ddd;
+            border: 1px solid #555;
+            font-family: inherit;
+            font-size: 0.7em;
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        /* --- Big Knobs (Visual styling) --- */
+        .big-knob-wrapper {
+            background: radial-gradient(circle, #222 0%, #000 100%);
+            border-radius: 50%;
+            padding: 10px;
+            border: 2px solid #555;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .big-knob-wrapper input {
+            width: 80px;
+        }
+
+        /* --- Switches --- */
+        .toggle-switch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.6em;
+            gap: 2px;
+        }
+        .switch-row {
+            display: flex;
+            gap: 5px;
+            background: #222;
+            padding: 2px;
+            border-radius: 3px;
+        }
+        .switch-opt {
+            padding: 2px 5px;
+            cursor: pointer;
+            border: 1px solid #444;
+        }
+        .switch-opt.selected {
+            background: #ddd;
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* --- Buttons --- */
+        .trig-btn {
+            width: 100%;
+            padding: 15px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #666;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.1s;
+        }
+        .trig-btn:active, .trig-btn.lit {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 10px white;
+        }
+
+        /* --- Jacks / Dropdowns Area --- */
+        .jacks-area {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+            border-top: 2px solid #444;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+        
+        .jack-socket {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #333;
+            padding: 5px;
+            border-radius: 50%; /* Fake nut look */
+            background: #111;
+        }
+
+        .jack-socket span {
+            font-size: 0.55em;
+            text-align: center;
+            margin-bottom: 4px;
+            color: #aaa;
+        }
+
+        /* --- Visualizer --- */
+        canvas {
+            width: 100%;
+            height: 80px;
+            background: #000;
+            border: 1px solid #333;
+            margin-bottom: 10px;
+            grid-column: 1/-1;
+        }
+
+        .sabotage-knob {
+            border: 2px solid red;
+            background: #300;
+        }
+        
+        .grit-knob {
+            border: 2px solid orange;
+            background: #331a00;
+            margin-top: 10px;
+        }
+
+        .interaction-mode {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 5px;
+            background: #222;
+            border: 1px solid #444;
+        }
+        
+        .bpm-display {
+            font-size: 1.2em;
+            color: #0f0;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls-header">
+        <h1>LE BINOME MKIII</h1>
+        <p>Intertwined Dynamic Percussive Machine</p>
+        <button id="powerBtn" class="power-btn">Power On</button>
+    </div>
+
+    <div class="module">
+        
+        <canvas id="scope"></canvas>
+
+        <div class="channel-col">
+            <h3>Channel A</h3>
+            
+            <div class="control-group">
+                <label>Audio Source</label>
+                <select id="sourceA">
+                    <option value="noise">Internal Noise</option>
+                    <option value="sine">Ext Sine</option>
+                    <option value="square">Ext Square</option>
+                    <option value="saw">Ext Sawtooth</option>
+                    <option value="b_out">Chan B Output (Feedback)</option>
+                </select>
+                <input type="range" id="levelA" min="0" max="1" step="0.01" value="0.8">
+                <label>Level</label>
+            </div>
+
+            <div class="big-knob-wrapper">
+                <label>ZONE (Cutoff)</label>
+                <input type="range" id="zoneA" min="20" max="12000" step="10" value="1000">
+                <br>
+                <label>CV Src:</label>
+                <select id="cvZoneSourceA">
+                    <option value="none">None</option>
+                    <option value="lfo1">LFO 1 (Slow)</option>
+                    <option value="lfo2">LFO 2 (Fast)</option>
+                    <option value="chaos">Chaos (S&H)</option>
+                    <option value="fm">FM (Audio Rate)</option>
+                    <option value="envA">Env A</option>
+                    <option value="envB">Env B</option>
+                </select>
+                <input type="range" id="cvZoneAmtA" min="-1000" max="1000" value="0">
+                <label>CV Depth</label>
+            </div>
+
+            <div class="control-group">
+                <label>REZ (Resonance)</label>
+                <input type="range" id="rezA" min="0" max="30" step="0.1" value="5">
+            </div>
+
+            <div class="toggle-switch">
+                <span>FILTER MODE</span>
+                <div class="switch-row" id="filterModeA">
+                    <div class="switch-opt" onclick="setFilterMode('A', 'highpass')">HP</div>
+                    <div class="switch-opt" onclick="setFilterMode('A', 'bandpass')">CROSS</div>
+                    <div class="switch-opt selected" onclick="setFilterMode('A', 'lowpass')">LP</div>
+                </div>
+            </div>
+
+            <hr style="width:100%; border-color:#333;">
+
+            <div class="control-group">
+                <label>DECAY</label>
+                <input type="range" id="decayA" min="0.05" max="3" step="0.01" value="0.5">
+                <label>SHAPE</label>
+                <input type="range" id="shapeA" min="0" max="1" step="0.01" value="0.2">
+            </div>
+
+            <div class="toggle-switch">
+                <span>ENV TYPE</span>
+                <div class="switch-row" id="envTypeA">
+                    <div class="switch-opt selected" onclick="setEnvType('A', 'classic')">CLASSIC</div>
+                    <div class="switch-opt" onclick="setEnvType('A', 'hybrid')">HYBRID</div>
+                    <div class="switch-opt" onclick="setEnvType('A', 'sting')">STING</div>
+                </div>
+            </div>
+
+            <div class="toggle-switch">
+                <div class="switch-row" id="attackModeA">
+                    <div class="switch-opt" onclick="setAttackMode('A', 'sharp')">SHARP</div>
+                    <div class="switch-opt selected" onclick="setAttackMode('A', 'blunt')">BLUNT</div>
+                </div>
+            </div>
+
+            <button class="trig-btn" id="trigBtnA">TRIG A</button>
+            <div style="font-size: 0.7em; margin-top:5px;">
+                <input type="checkbox" id="autoTrigA"> Auto-Trig
+            </div>
+        </div>
+
+        <div class="center-col">
+            
+            <div class="control-group" style="background:#222; padding:10px; width:100%; border:1px solid #444;">
+                <label style="color:#0f0;">MASTER CLOCK</label>
+                <input type="range" id="bpmSlider" min="60" max="400" value="120">
+                <div id="bpmValue" class="bpm-display">120 BPM</div>
+            </div>
+
+            <div class="control-group sabotage-knob">
+                <label style="color:red; font-weight:bold;">SABOTAGE</label>
+                <input type="range" id="sabotage" min="0" max="1.5" step="0.01" value="0">
+                <div class="section-label">[Crossfeedback]</div>
+            </div>
+
+            <div class="interaction-mode">
+                <div class="toggle-switch">
+                    <span>INTERACTION</span>
+                    <div class="switch-row" id="interactMode">
+                        <div class="switch-opt" onclick="setInteract('B_FADE_A')">B FADE A</div>
+                        <div class="switch-opt selected" onclick="setInteract('X')">X (DYN)</div>
+                        <div class="switch-opt" onclick="setInteract('B_CHOKE_A')">B CHOKE A</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-group grit-knob">
+                <label style="color:orange; font-weight:bold;">GRIT</label>
+                <input type="range" id="gritKnob" min="0" max="100" step="1" value="0">
+                <div class="section-label">[Output Drive]</div>
+            </div>
+
+            <div class="control-group">
+                <label>Main Input Gain</label>
+                <input type="range" id="mainInputGain" min="0" max="1" step="0.01" value="1">
+            </div>
+
+            <div style="margin-top: auto; padding-bottom: 20px;">
+                <div class="section-label">LFOs (Internal)</div>
+                <div style="font-size: 0.6em; text-align:center;">LFO 1: 0.5Hz</div>
+                <div style="font-size: 0.6em; text-align:center;">LFO 2: 8.0Hz</div>
+                <div style="font-size: 0.6em; text-align:center; color:#aaa;">Chaos: Random</div>
+            </div>
+        </div>
+
+        <div class="channel-col">
+            <h3>Channel B</h3>
+            
+            <div class="control-group">
+                <label>Audio Source</label>
+                <select id="sourceB">
+                    <option value="noise" selected>Internal Noise</option>
+                    <option value="sine">Ext Sine</option>
+                    <option value="square">Ext Square</option>
+                    <option value="saw">Ext Sawtooth</option>
+                    <option value="a_out">Chan A Output (Feedback)</option>
+                </select>
+                <input type="range" id="levelB" min="0" max="1" step="0.01" value="0.8">
+                <label>Level</label>
+            </div>
+
+            <div class="big-knob-wrapper">
+                <label>ZONE (Cutoff)</label>
+                <input type="range" id="zoneB" min="20" max="12000" step="10" value="3000">
+                <br>
+                <label>CV Src:</label>
+                <select id="cvZoneSourceB">
+                    <option value="none">None</option>
+                    <option value="lfo1">LFO 1 (Slow)</option>
+                    <option value="lfo2">LFO 2 (Fast)</option>
+                    <option value="chaos">Chaos (S&H)</option>
+                    <option value="fm">FM (Audio Rate)</option>
+                    <option value="envA">Env A</option>
+                    <option value="envB">Env B</option>
+                </select>
+                <input type="range" id="cvZoneAmtB" min="-1000" max="1000" value="0">
+                <label>CV Depth</label>
+            </div>
+
+            <div class="control-group">
+                <label>REZ (Resonance)</label>
+                <input type="range" id="rezB" min="0" max="30" step="0.1" value="5">
+            </div>
+
+            <div class="toggle-switch">
+                <span>FILTER MODE</span>
+                <div class="switch-row" id="filterModeB">
+                    <div class="switch-opt" onclick="setFilterMode('B', 'highpass')">HP</div>
+                    <div class="switch-opt" onclick="setFilterMode('B', 'bandpass')">CROSS</div>
+                    <div class="switch-opt selected" onclick="setFilterMode('B', 'lowpass')">LP</div>
+                </div>
+            </div>
+
+            <hr style="width:100%; border-color:#333;">
+
+            <div class="control-group">
+                <label>DECAY</label>
+                <input type="range" id="decayB" min="0.05" max="3" step="0.01" value="0.3">
+                <label>SHAPE</label>
+                <input type="range" id="shapeB" min="0" max="1" step="0.01" value="0.2">
+            </div>
+
+            <div class="toggle-switch">
+                <span>ENV TYPE</span>
+                <div class="switch-row" id="envTypeB">
+                    <div class="switch-opt selected" onclick="setEnvType('B', 'classic')">CLASSIC</div>
+                    <div class="switch-opt" onclick="setEnvType('B', 'hybrid')">HYBRID</div>
+                    <div class="switch-opt" onclick="setEnvType('B', 'sting')">STING</div>
+                </div>
+            </div>
+
+            <div class="toggle-switch">
+                <div class="switch-row" id="attackModeB">
+                    <div class="switch-opt" onclick="setAttackMode('B', 'sharp')">SHARP</div>
+                    <div class="switch-opt selected" onclick="setAttackMode('B', 'blunt')">BLUNT</div>
+                </div>
+            </div>
+
+            <button class="trig-btn" id="trigBtnB">TRIG B</button>
+            <div style="font-size: 0.7em; margin-top:5px;">
+                <input type="checkbox" id="autoTrigB"> Auto-Trig
+            </div>
+        </div>
+
+        <div class="jacks-area">
+            <div class="jack-socket"><span>TRIG A</span></div>
+            <div class="jack-socket"><span>CV ZONE</span></div>
+            <div class="jack-socket"><span>EXT IN</span></div>
+            <div class="jack-socket"><span>OUT A</span></div>
+            <div class="jack-socket"><span>MIX OUT</span></div>
+            <div class="jack-socket"><span>OUT B</span></div>
+            <div class="jack-socket"><span>CV DECAY</span></div>
+            <div class="jack-socket"><span>TRIG B</span></div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- SOVAGE AUDIO ENGINE ---
+
+        let audioCtx;
+        let isPowerOn = false;
+        let mainOutput;
+        let analyzer;
+        
+        // Channels
+        let chanA, chanB;
+        
+        // Shared Interaction Nodes
+        let sabotageGainAtoB, sabotageGainBtoA; // Cross feedback
+        let compressor; // Safety limiter
+        let gritNode; // Distortion/Drive
+
+        // Global LFOs for CV
+        let lfo1, lfo1Gain, lfo2, lfo2Gain;
+        let chaosLFO; // Random S&H simulation
+
+        // Sequencer
+        let sequencerInterval = null;
+        let bpm = 120;
+        let seqStep = 0;
+
+        // Curve for Grit (Distortion)
+        function makeDistortionCurve(amount) {
+            const k = typeof amount === 'number' ? amount : 50;
+            const n_samples = 44100;
+            const curve = new Float32Array(n_samples);
+            const deg = Math.PI / 180;
+            for (let i = 0; i < n_samples; ++i) {
+                const x = i * 2 / n_samples - 1;
+                curve[i] = (3 + k) * x * 20 * deg / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        class Channel {
+            constructor(id, context, destination) {
+                this.id = id;
+                this.ctx = context;
+                this.dest = destination;
+
+                // State
+                this.params = {
+                    level: 0.8,
+                    zone: 1000, // Cutoff
+                    rez: 5,
+                    decay: 0.5,
+                    shape: 0.2, // influence on curve
+                    filterMode: 'lowpass',
+                    envType: 'classic',
+                    attackMode: 'blunt',
+                    sourceType: (id === 'A' ? 'noise' : 'noise'),
+                    cvZoneSource: 'none',
+                    cvZoneAmt: 0
+                };
+
+                // Nodes
+                this.noiseBuffer = this.createNoiseBuffer();
+                this.sourceNode = null; // Will be Oscillator or Noise
+                this.sourceGain = this.ctx.createGain(); // Input level
+                
+                this.filter = this.ctx.createBiquadFilter();
+                this.filter.type = 'lowpass';
+                this.filter.frequency.value = 1000;
+                this.filter.Q.value = 5;
+
+                this.vca = this.ctx.createGain();
+                this.vca.gain.value = 0;
+
+                // Dedicated Envelope Value (for CV out to other channels)
+                this.envOut = this.ctx.createConstantSource();
+                this.envOut.offset.value = 0;
+                this.envOut.start();
+
+                // Signal Chain
+                this.sourceGain.connect(this.filter);
+                this.filter.connect(this.vca);
+                this.vca.connect(this.dest);
+
+                // Setup initial source
+                this.updateSource();
+            }
+
+            createNoiseBuffer() {
+                const bufferSize = this.ctx.sampleRate * 2; // 2 seconds
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                return buffer;
+            }
+
+            updateSource() {
+                if (this.sourceNode) {
+                    try { this.sourceNode.stop(); } catch(e){}
+                    try { this.sourceNode.disconnect(); } catch(e){}
+                }
+
+                const type = this.params.sourceType;
+
+                if (type === 'noise') {
+                    this.sourceNode = this.ctx.createBufferSource();
+                    this.sourceNode.buffer = this.noiseBuffer;
+                    this.sourceNode.loop = true;
+                    this.sourceNode.start();
+                    this.sourceNode.connect(this.sourceGain);
+                } else if (['sine', 'square', 'saw'].includes(type)) {
+                    this.sourceNode = this.ctx.createOscillator();
+                    this.sourceNode.type = (type === 'saw') ? 'sawtooth' : type;
+                    this.sourceNode.frequency.value = (type === 'sine') ? 60 : 110; 
+                    this.sourceNode.start();
+                    this.sourceNode.connect(this.sourceGain);
+                } 
+                // Feedback handled externally
+            }
+
+            trigger(velocity = 1) {
+                const now = this.ctx.currentTime;
+                
+                if (interactMode === 'B_CHOKE_A' && this.id === 'A') {
+                    // Logic handled in B trigger to cut A
+                }
+
+                const attackTime = (this.params.attackMode === 'sharp') ? 0.001 : 0.02;
+                let decayTime = this.params.decay;
+
+                if (this.params.envType === 'sting') decayTime *= 0.2; 
+                if (this.params.envType === 'hybrid') decayTime *= 1.5;
+
+                // VCA Envelope
+                this.vca.gain.cancelScheduledValues(now);
+                this.vca.gain.setValueAtTime(0, now);
+                this.vca.gain.linearRampToValueAtTime(this.params.level * velocity, now + attackTime);
+                
+                if (this.params.envType === 'classic') {
+                    this.vca.gain.exponentialRampToValueAtTime(0.001, now + attackTime + decayTime);
+                } else {
+                    this.vca.gain.linearRampToValueAtTime(0, now + attackTime + decayTime);
+                }
+
+                // CV Envelope Output
+                this.envOut.offset.cancelScheduledValues(now);
+                this.envOut.offset.setValueAtTime(0, now);
+                this.envOut.offset.linearRampToValueAtTime(1, now + attackTime);
+                this.envOut.offset.exponentialRampToValueAtTime(0.001, now + attackTime + decayTime);
+
+                // Filter Envelope
+                if (this.params.rez > 10) {
+                     const startFreq = this.filter.frequency.value;
+                     this.filter.frequency.cancelScheduledValues(now);
+                     this.filter.frequency.setValueAtTime(startFreq, now);
+                     this.filter.frequency.exponentialRampToValueAtTime(startFreq * 2, now + attackTime);
+                     this.filter.frequency.exponentialRampToValueAtTime(startFreq, now + attackTime + (decayTime*0.5));
+                }
+                
+                const btn = document.getElementById('trigBtn' + this.id);
+                btn.classList.add('lit');
+                setTimeout(() => btn.classList.remove('lit'), (attackTime + decayTime) * 1000);
+
+                if (this.id === 'B' && interactMode === 'B_CHOKE_A') {
+                    chanA.vca.gain.cancelScheduledValues(now);
+                    chanA.vca.gain.setValueAtTime(0, now); 
+                }
+            }
+
+            updateParams() {
+                this.sourceGain.gain.value = 1.0; 
+                
+                if (this.params.filterMode === 'bandpass') {
+                    this.filter.type = 'bandpass';
+                } else {
+                    this.filter.type = this.params.filterMode;
+                }
+
+                this.filter.frequency.value = this.params.zone;
+                this.filter.Q.value = this.params.rez;
+
+                // Handle CV Routing
+                try { lfo1.disconnect(this.filter.frequency); } catch(e){}
+                try { lfo2.disconnect(this.filter.frequency); } catch(e){}
+                try { chaosLFO.disconnect(this.filter.frequency); } catch(e){}
+                try { chanA.envOut.disconnect(this.filter.frequency); } catch(e){}
+                try { chanB.envOut.disconnect(this.filter.frequency); } catch(e){}
+                // FM Cleanup
+                if(this.id === 'A') { try { chanB.sourceGain.disconnect(this.filter.frequency); } catch(e){} }
+                if(this.id === 'B') { try { chanA.sourceGain.disconnect(this.filter.frequency); } catch(e){} }
+
+                let cvNode = null;
+                if (this.params.cvZoneSource === 'lfo1') cvNode = lfo1;
+                else if (this.params.cvZoneSource === 'lfo2') cvNode = lfo2;
+                else if (this.params.cvZoneSource === 'chaos') cvNode = chaosLFO;
+                else if (this.params.cvZoneSource === 'envA') cvNode = chanA.envOut;
+                else if (this.params.cvZoneSource === 'envB') cvNode = chanB.envOut;
+                else if (this.params.cvZoneSource === 'fm') {
+                    // Audio Rate FM from other channel
+                    cvNode = (this.id === 'A') ? chanB.sourceGain : chanA.sourceGain;
+                }
+
+                if (cvNode) {
+                    const depthGain = this.ctx.createGain();
+                    depthGain.gain.value = this.params.cvZoneAmt;
+                    cvNode.connect(depthGain);
+                    depthGain.connect(this.filter.frequency);
+                }
+            }
+        }
+
+        // Global State
+        let interactMode = 'X'; 
+
+        function initAudio() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            // Safety Limiter
+            compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -10;
+            compressor.ratio.value = 12;
+            compressor.connect(audioCtx.destination);
+            
+            // Grit (Distortion) Node
+            gritNode = audioCtx.createWaveShaper();
+            gritNode.curve = makeDistortionCurve(0);
+            gritNode.oversample = '4x';
+            gritNode.connect(compressor);
+
+            mainOutput = audioCtx.createGain();
+            mainOutput.connect(gritNode);
+
+            // Analyzer
+            analyzer = audioCtx.createAnalyser();
+            analyzer.fftSize = 2048;
+            mainOutput.connect(analyzer);
+
+            // LFOs
+            lfo1 = audioCtx.createOscillator();
+            lfo1.frequency.value = 0.5; // Slow
+            lfo1.start();
+            
+            lfo2 = audioCtx.createOscillator();
+            lfo2.frequency.value = 8.0; // Fast
+            lfo2.start();
+
+            // Chaos LFO (Simulated via Oscillator with irregular freq mod could work, 
+            // but for S&H we can just use a fast noise source or a very slow random ramp. 
+            // Let's use a very low freq oscillator modulating another for now)
+            chaosLFO = audioCtx.createOscillator();
+            chaosLFO.type = 'sawtooth';
+            chaosLFO.frequency.value = 4; // base speed
+            // Modulate chaos freq for randomness? kept simple for now
+            chaosLFO.start();
+
+            // Channels
+            chanA = new Channel('A', audioCtx, mainOutput);
+            chanB = new Channel('B', audioCtx, mainOutput);
+
+            // Sabotage Routing
+            sabotageGainAtoB = audioCtx.createGain();
+            sabotageGainAtoB.gain.value = 0;
+            chanA.filter.connect(sabotageGainAtoB); 
+            sabotageGainAtoB.connect(chanB.filter); 
+
+            sabotageGainBtoA = audioCtx.createGain();
+            sabotageGainBtoA.gain.value = 0;
+            chanB.filter.connect(sabotageGainBtoA); 
+            sabotageGainBtoA.connect(chanA.filter); 
+
+            isPowerOn = true;
+            document.getElementById('powerBtn').classList.add('active');
+            
+            startVisualizer();
+            runSequencerStep(); // Start recursive step
+            
+            updateAllParams();
+        }
+
+        // --- UI HANDLING ---
+
+        document.getElementById('powerBtn').addEventListener('click', () => {
+            if (!isPowerOn) {
+                initAudio();
+                if(audioCtx.state === 'suspended') audioCtx.resume();
+            }
+        });
+
+        document.getElementById('trigBtnA').addEventListener('mousedown', () => { if(isPowerOn) chanA.trigger(); });
+        document.getElementById('trigBtnB').addEventListener('mousedown', () => { if(isPowerOn) chanB.trigger(); });
+
+        function setSwitchVisual(rowId, selectedIndex) {
+            const row = document.getElementById(rowId);
+            Array.from(row.children).forEach((child, index) => {
+                if (index === selectedIndex) child.classList.add('selected');
+                else child.classList.remove('selected');
+            });
+        }
+
+        // --- PARAMETER BINDINGS ---
+        
+        // Channel A
+        document.getElementById('levelA').addEventListener('input', (e) => { if(chanA) chanA.params.level = parseFloat(e.target.value); });
+        document.getElementById('zoneA').addEventListener('input', (e) => { if(chanA) { chanA.params.zone = parseFloat(e.target.value); chanA.updateParams(); } });
+        document.getElementById('rezA').addEventListener('input', (e) => { if(chanA) { chanA.params.rez = parseFloat(e.target.value); chanA.updateParams(); } });
+        document.getElementById('decayA').addEventListener('input', (e) => { if(chanA) chanA.params.decay = parseFloat(e.target.value); });
+        document.getElementById('sourceA').addEventListener('change', (e) => { if(chanA) { chanA.params.sourceType = e.target.value; chanA.updateSource(); } });
+        document.getElementById('cvZoneSourceA').addEventListener('change', (e) => { if(chanA) { chanA.params.cvZoneSource = e.target.value; chanA.updateParams(); } });
+        document.getElementById('cvZoneAmtA').addEventListener('input', (e) => { if(chanA) { chanA.params.cvZoneAmt = parseFloat(e.target.value); chanA.updateParams(); } });
+
+        // Channel B
+        document.getElementById('levelB').addEventListener('input', (e) => { if(chanB) chanB.params.level = parseFloat(e.target.value); });
+        document.getElementById('zoneB').addEventListener('input', (e) => { if(chanB) { chanB.params.zone = parseFloat(e.target.value); chanB.updateParams(); } });
+        document.getElementById('rezB').addEventListener('input', (e) => { if(chanB) { chanB.params.rez = parseFloat(e.target.value); chanB.updateParams(); } });
+        document.getElementById('decayB').addEventListener('input', (e) => { if(chanB) chanB.params.decay = parseFloat(e.target.value); });
+        document.getElementById('sourceB').addEventListener('change', (e) => { if(chanB) { chanB.params.sourceType = e.target.value; chanB.updateSource(); } });
+        document.getElementById('cvZoneSourceB').addEventListener('change', (e) => { if(chanB) { chanB.params.cvZoneSource = e.target.value; chanB.updateParams(); } });
+        document.getElementById('cvZoneAmtB').addEventListener('input', (e) => { if(chanB) { chanB.params.cvZoneAmt = parseFloat(e.target.value); chanB.updateParams(); } });
+
+        // Shared & BPM
+        document.getElementById('sabotage').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            if(sabotageGainAtoB) sabotageGainAtoB.gain.value = val * 2; 
+            if(sabotageGainBtoA) sabotageGainBtoA.gain.value = val * 2;
+        });
+
+        document.getElementById('gritKnob').addEventListener('input', (e) => {
+            if(gritNode) {
+                gritNode.curve = makeDistortionCurve(parseInt(e.target.value) * 4); // Scale up for max dirt
+            }
+        });
+
+        document.getElementById('mainInputGain').addEventListener('input', (e) => {
+            if(mainOutput) mainOutput.gain.value = parseFloat(e.target.value);
+        });
+
+        document.getElementById('bpmSlider').addEventListener('input', (e) => {
+            bpm = parseInt(e.target.value);
+            document.getElementById('bpmValue').innerText = bpm + " BPM";
+        });
+
+        // --- SWITCH LOGIC ---
+
+        window.setFilterMode = (chan, mode) => {
+            const c = (chan === 'A') ? chanA : chanB;
+            if(!c) return;
+            c.params.filterMode = mode;
+            c.updateParams();
+            const idx = (mode === 'highpass') ? 0 : (mode === 'bandpass') ? 1 : 2;
+            setSwitchVisual('filterMode'+chan, idx);
+        };
+
+        window.setEnvType = (chan, type) => {
+            const c = (chan === 'A') ? chanA : chanB;
+            if(!c) return;
+            c.params.envType = type;
+            const idx = (type === 'classic') ? 0 : (type === 'hybrid') ? 1 : 2;
+            setSwitchVisual('envType'+chan, idx);
+        };
+
+        window.setAttackMode = (chan, mode) => {
+            const c = (chan === 'A') ? chanA : chanB;
+            if(!c) return;
+            c.params.attackMode = mode;
+            const idx = (mode === 'sharp') ? 0 : 1;
+            setSwitchVisual('attackMode'+chan, idx);
+        };
+
+        window.setInteract = (mode) => {
+            interactMode = mode;
+            const idx = (mode === 'B_FADE_A') ? 0 : (mode === 'X') ? 1 : 2;
+            setSwitchVisual('interactMode', idx);
+        };
+
+        function updateAllParams() {
+            if(chanA) chanA.updateParams();
+            if(chanB) chanB.updateParams();
+        }
+
+        // --- SEQUENCER (Dynamic BPM) ---
+        function runSequencerStep() {
+            if(!isPowerOn) return;
+
+            // Calculate interval based on current BPM (16th notes)
+            // 60 seconds / BPM / 4 (for 16ths) * 1000 ms
+            const stepTime = (60 / bpm) * 250; 
+
+            const isA = document.getElementById('autoTrigA').checked;
+            const isB = document.getElementById('autoTrigB').checked;
+
+            // Simple Pattern
+            if (isA && seqStep % 8 === 0) chanA.trigger();
+            if (isB && (seqStep % 4 === 2 || Math.random() > 0.85)) chanB.trigger();
+
+            seqStep++;
+
+            setTimeout(runSequencerStep, stepTime);
+        }
+
+        // --- VISUALIZER ---
+        function startVisualizer() {
+            const canvas = document.getElementById('scope');
+            const ctx = canvas.getContext('2d');
+            const bufferLength = analyzer.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function draw() {
+                requestAnimationFrame(draw);
+                analyzer.getByteTimeDomainData(dataArray);
+
+                ctx.fillStyle = 'rgb(0, 0, 0)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#0f0'; // Green scope
+                ctx.beginPath();
+
+                const sliceWidth = canvas.width * 1.0 / bufferLength;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    const v = dataArray[i] / 128.0;
+                    const y = v * canvas.height / 2;
+
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+
+                    x += sliceWidth;
+                }
+
+                ctx.lineTo(canvas.width, canvas.height / 2);
+                ctx.stroke();
+            }
+            draw();
+        }
+
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
